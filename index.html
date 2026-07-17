@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PS SMART - 10,000 Levels Challenge</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Starting App Animation (Smart Splash Screen) --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
+        }
+
+        /* Smart Glowing Base for Logo */
+        .logo-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 150px;
+            height: 150px;
+            margin-bottom: 10px;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            background: rgba(88, 204, 2, 0.15);
+            border-radius: 50%;
+            animation: ringPulse 2s infinite ease-out;
+        }
+
+        .splash-logo {
+            font-size: 85px;
+            z-index: 2;
+            transform-origin: bottom center;
+            animation: smartBounce 1.4s infinite ease-in-out;
+            filter: drop-shadow(0px 8px 16px rgba(0,0,0,0.1));
+            user-select: none;
+        }
+
+        .splash-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: #58cc02;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .splash-subtitle {
+            font-size: 14px;
+            font-weight: 600;
+            color: #777;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: blinkText 1.5s infinite;
+        }
+
+        /* Splash Loading Line */
+        .splash-loader-bg {
+            width: 220px;
+            height: 10px;
+            background-color: #e5e5e5;
+            border-radius: 99px;
+            overflow: hidden;
+            box-shadow: inset 0px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .splash-loader-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #58cc02, #78ec22);
+            border-radius: 99px;
+            animation: fillLoader 2.8s forwards cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Smart Animations Keyframes */
+        @keyframes smartBounce {
+            0%, 100% { 
+                transform: translateY(0) scale(1, 1); 
+            }
+            40% { 
+                transform: translateY(-30px) scale(0.9, 1.1); 
+            }
+            50% { 
+                transform: translateY(-30px) scale(0.9, 1.1); 
+            }
+            85% { 
+                transform: translateY(0) scale(1.15, 0.85); 
+            }
+        }
+
+        @keyframes ringPulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes blinkText {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes fillLoader {
+            0% { width: 0%; }
+            20% { width: 15%; }
+            50% { width: 65%; }
+            80% { width: 90%; }
+            100% { width: 100%; }
+        }
+
+        /* --- Main Game Container --- */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+            opacity: 0;
+            transform: scale(0.96) translateY(10px);
+            transition: opacity 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Progress Bar */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .level-indicator {
+            font-size: 15px;
+            font-weight: bold;
+            color: #58cc02;
+            min-width: 110px;
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            background-color: #e5e5e5;
+            height: 16px;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #58cc02;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        /* Question Section */
+        .question-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #3c3c3c;
+            margin-bottom: 15px;
+        }
+
+        .prompt-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .character {
+            font-size: 50px;
+        }
+
+        .bubble {
+            border: 2px solid #e5e5e5;
+            border-radius: 15px;
+            padding: 12px 20px;
+            font-size: 18px;
+            color: #3c3c3c;
+            position: relative;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: auto;
+        }
+
+        .option-card {
+            border: 2px solid #e5e5e5;
+            border-bottom: 4px solid #e5e5e5;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #4b4b4b;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            user-select: none;
+        }
+
+        .option-card:hover {
+            background-color: #f7f7f7;
+        }
+
+        .option-card.selected {
+            background-color: #ddf4ff;
+            border-color: #84d8ff;
+            border-bottom-width: 4px;
+            color: #1899d6;
+        }
+
+        .option-card.correct-feedback {
+            background-color: #d7ffb8;
+            border-color: #58cc02;
+            color: #58cc02;
+        }
+
+        .option-card.wrong-feedback {
+            background-color: #ffdfe0;
+            border-color: #ff4b4b;
+            color: #ff4b4b;
+        }
+
+        /* Footer / Action Button */
+        .footer {
+            border-top: 2px solid #e5e5e5;
+            padding: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .check-btn {
+            width: 100%;
+            background-color: #e5e5e5;
+            color: #afafaf;
+            border: none;
+            border-bottom: 4px solid #cccccc;
+            border-radius: 15px;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: not-allowed;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .check-btn.active {
+            background-color: #58cc02;
+            color: white;
+            border-color: #46a302;
+            cursor: pointer;
+        }
+
+        /* End Screen Style */
+        .end-screen {
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .end-screen h1 {
+            color: #58cc02;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Smart Splash Screen Element -->
+    <div id="splash-screen">
+        <div class="logo-wrapper">
+            <div class="pulse-ring"></div>
+            <div class="splash-logo">🦉</div>
+        </div>
+        <div class="splash-title">PS SMART</div>
+        <div class="splash-subtitle" id="splash-status">loading lesson...</div>
+        <div class="splash-loader-bg">
+            <div class="splash-loader-fill"></div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div class="container" id="game-container">
+        <!-- Header -->
+        <div class="header">
+            <span class="level-indicator" id="level-display">Level 1/10000</span>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+        </div>
+
+        <!-- Dynamic Content Area -->
+        <div id="quiz-area">
+            <div>
+                <div class="question-title" id="question-title">Answer this question</div>
+                <div class="prompt-box">
+                    <div class="character" id="character-emoji">🦉</div>
+                    <div class="bubble" id="question-text">Loading...</div>
+                </div>
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Options load dynamically -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <button class="check-btn" id="checkBtn" onclick="checkAnswer()">Check</button>
+        </div>
+    </div>
+
+    <!-- Completion Screen -->
+    <div class="container end-screen" id="end-screen">
+        <div style="font-size: 80px;">👑</div>
+        <h1>DEITY STATUS ACHIEVED!</h1>
+        <p style="font-size: 18px; color: #777; margin-bottom: 30px;">Aapne pure 10,000 levels complete kar liye hain!</p>
+        <button class="check-btn active" onclick="resetGame()">Play Again</button>
+    </div>
+
+    <script>
+        const TOTAL_LEVELS = 10000;
+        let currentLevel = 0; 
+        let selectedIndex = null;
+        let isAnswerChecked = false;
+        let activeLevelData = null;
+
+        const emojis = ["🦉", "🐱", "🦊", "🦁", "🐻", "🐼", "🐨", "🐸", "🐵", "🦄", "🐧", "🦖", "🐙", "🐝"];
+
+        const vocabulary = [
+            { english: "Water", hindi: "पानी (Paani)", wrong: ["खाना (Khana)", "घर (Ghar)", "किताब (Kitab)"] },
+            { english: "Book", hindi: "किताब (Kitab)", wrong: ["पानी (Paani)", "गाड़ी (Gadi)", "कलम (Kalam)"] },
+            { english: "House", hindi: "घर (Ghar)", wrong: ["सड़क (Sadak)", "पेड़ (Ped)", "दूध (Doodh)"] },
+            { english: "Apple", hindi: "सेब (Seb)", wrong: ["केला (Kela)", "आम (Aam)", "संतरा (Santra)"] },
+            { english: "Friend", hindi: "दोस्त (Dost)", wrong: ["दुश्मन (Dushman)", "अजनबी (Ajnabi)", "शिक्षक (Shikshak)"] },
+            { english: "Night", hindi: "रात (Raat)", wrong: ["दिन (Din)", "सुबह (Subah)", "शाम (Shaam)"] },
+            { english: "Milk", hindi: "दूध (Doodh)", wrong: ["चाय (Chai)", "पानी (Paani)", "रस (Ras)"] },
+            { english: "Happy", hindi: "खुश (Khush)", wrong: ["उदास (Udaas)", "गुस्सा (Gussa)", "थका हुआ (Thaka)"] },
+            { english: "Cat", hindi: "बिल्ली (Billi)", wrong: ["कुत्ता (Kutta)", "चूहा (Chuha)", "शेर (Sher)"] },
+            { english: "Thank you", hindi: "धन्यवाद (Dhanyawad)", wrong: ["नमस्ते (Namaste)", "अलविदा (Alvida)", "स्वागत है (Swagat)"] },
+            { english: "School", hindi: "स्कूल (School)", wrong: ["बाजार (Bazaar)", "अस्पताल (Hospital)", "दुकान (Dukaan)"] },
+            { english: "Sun", hindi: "सूरज (Suraj)", wrong: ["चाँद (Chand)", "तारे (Taare)", "आसमान (Aasman)"] },
+            { english: "Cold", hindi: "ठंडा (Thanda)", wrong: ["गर्म (Garm)", "मीठा (Meetha)", "कड़वा (Kadwa)"] },
+            { english: "Tree", hindi: "पेड़ (Ped)", wrong: ["फूल (Phool)", "पत्ता (Patta)", "घास (Ghaas)"] },
+            { english: "Road", hindi: "सड़क (Sadak)", wrong: ["गली (Gali)", "मैदान (Maidan)", "नदी (Nadi)"] }
+        ];
+
+        // Web Audio Setup
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Smart Splash screen events
+        window.addEventListener('DOMContentLoaded', () => {
+            const statusText = document.getElementById('splash-status');
+            
+            setTimeout(() => {
+                statusText.innerText = "setting up levels...";
+            }, 1000);
+
+            setTimeout(() => {
+                statusText.innerText = "getting ready!";
+            }, 2000);
+
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                const gameContainer = document.getElementById('game-container');
+                
+                splash.style.opacity = '0';
+                splash.style.visibility = 'hidden';
+                gameContainer.classList.add('visible');
+            }, 2900); 
+        });
+
+        function playCorrectSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); 
+            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); 
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function playWrongSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.25);
+        }
+
+        function generateSingleLevel(levelNum) {
+            const index = levelNum + 1; 
+            const emoji = emojis[index % emojis.length];
+
+            if (index % 2 === 0) {
+                let scale = Math.floor(index / 100) + 5; 
+                let maxNum = Math.min(10 + scale, 1000); 
+                
+                let a = Math.floor(Math.random() * maxNum) + 1;
+                let b = Math.floor(Math.random() * maxNum) + 1;
+                
+                let operations = ["+", "-", "*"];
+                let operation = operations[index % operations.length];
+                
+                if (operation === "-" && a < b) { 
+                    let temp = a; a = b; b = temp;
+                }
+
+                let questionText = `What is ${a} ${operation} ${b}?`;
+                let correctAns;
+                if (operation === "+") correctAns = a + b;
+                else if (operation === "-") correctAns = a - b;
+                else correctAns = a * b;
+
+                let wrong1 = correctAns + (Math.floor(Math.random() * 5) + 1);
+                let wrong2 = correctAns - (Math.floor(Math.random() * 5) + 1);
+                let wrong3 = correctAns + (Math.floor(Math.random() * 10) + 6);
+                if (wrong2 < 0) wrong2 = correctAns + 12;
+
+                let options = [correctAns.toString(), wrong1.toString(), wrong2.toString(), wrong3.toString()];
+                let shuffled = shuffleArray([...options]);
+                let correctIndex = shuffled.indexOf(correctAns.toString());
+
+                return {
+                    title: `Solve this puzzle (Level ${index})`,
+                    emoji: emoji,
+                    question: questionText,
+                    options: shuffled,
+                    correctIndex: correctIndex
+                };
+            } else {
+                let wordPair = vocabulary[index % vocabulary.length];
+                let correctAns = wordPair.hindi;
+                let options = [correctAns, ...wordPair.wrong];
+                let shuffled = shuffleArray([...options]);
+                let correctIndex = shuffled.indexOf(correctAns);
+
+                return {
+                    title: `Translate this word (Level ${index})`,
+                    emoji: emoji,
+                    question: wordPair.english,
+                    options: shuffled,
+                    correctIndex: correctIndex
+                };
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function loadLevel() {
+            if (currentLevel >= TOTAL_LEVELS) {
+                document.getElementById('game-container').style.display = 'none';
+                document.getElementById('end-screen').style.display = 'flex';
+                return;
+            }
+
+            isAnswerChecked = false;
+            selectedIndex = null;
+            
+            const checkBtn = document.getElementById('checkBtn');
+            checkBtn.innerText = "Check";
+            checkBtn.classList.remove('active');
+            checkBtn.setAttribute('disabled', 'true');
+
+            const progressPercent = (currentLevel / TOTAL_LEVELS) * 100;
+            document.getElementById('progress').style.width = progressPercent + '%';
+            document.getElementById('level-display').innerText = `Level ${currentLevel + 1}/${TOTAL_LEVELS}`;
+
+            activeLevelData = generateSingleLevel(currentLevel);
+
+            document.getElementById('question-title').innerText = activeLevelData.title;
+            document.getElementById('character-emoji').innerText = activeLevelData.emoji;
+            document.getElementById('question-text').innerText = `"${activeLevelData.question}"`;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            activeLevelData.options.forEach((option, index) => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.innerText = option;
+                card.onclick = () => selectOption(card, index);
+                optionsContainer.appendChild(card);
+            });
+        }
+
+        function selectOption(element, index) {
+            if (isAnswerChecked) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const allOptions = document.querySelectorAll('.option-card');
+            allOptions.forEach(opt => opt.classList.remove('selected'));
+
+            element.classList.add('selected');
+            selectedIndex = index;
+
+            const checkBtn = document.getElementById('checkBtn');
+            checkBtn.classList.add('active');
+            checkBtn.removeAttribute('disabled');
+        }
+
+        function checkAnswer() {
+            const checkBtn = document.getElementById('checkBtn');
+            
+            if (isAnswerChecked) {
+                currentLevel++;
+                loadLevel();
+                return;
+            }
+
+            if (selectedIndex === null) return;
+
+            const allOptions = document.querySelectorAll('.option-card');
+            isAnswerChecked = true;
+
+            if (selectedIndex === activeLevelData.correctIndex) {
+                playCorrectSound();
+                allOptions[selectedIndex].classList.remove('selected');
+                allOptions[selectedIndex].classList.add('correct-feedback');
+                checkBtn.innerText = "Continue";
+            } else {
+                playWrongSound();
+                allOptions[selectedIndex].classList.remove('selected');
+                allOptions[selectedIndex].classList.add('wrong-feedback');
+                allOptions[activeLevelData.correctIndex].classList.add('correct-feedback');
+                checkBtn.innerText = "Continue";
+            }
+        }
+
+        function resetGame() {
+            currentLevel = 0;
+            document.getElementById('game-container').style.display = 'flex';
+            document.getElementById('end-screen').style.display = 'none';
+            loadLevel();
+        }
+
+        loadLevel();
+    </script>
+
+</body>
+</html>
